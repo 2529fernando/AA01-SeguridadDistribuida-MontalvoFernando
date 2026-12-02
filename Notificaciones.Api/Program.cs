@@ -1,0 +1,4 @@
+using Microsoft.EntityFrameworkCore;
+var b=WebApplication.CreateBuilder(args);var c=b.Configuration;InternalAccess.Validate(c);
+b.Services.AddDbContext<NotificacionesDb>(o=>o.UseSqlServer(c.GetConnectionString("Default")));b.Services.AddControllers();b.Services.AddEndpointsApiExplorer();b.Services.AddSwaggerGen();
+var app=b.Build();app.UseExceptionHandler(e=>e.Run(async ctx=>{ctx.Response.StatusCode=500;await ctx.Response.WriteAsJsonAsync(new{mensaje="Error interno."});}));app.UseHttpsRedirection();if(app.Environment.IsDevelopment()){app.UseSwagger();app.UseSwaggerUI();}app.MapControllers();app.MapGet("/health",()=>Results.Ok(new{status="ok"}));using(var scope=app.Services.CreateScope())await scope.ServiceProvider.GetRequiredService<NotificacionesDb>().Database.MigrateAsync();await app.RunAsync();
